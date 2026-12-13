@@ -2,41 +2,26 @@ const portfolioData = {
   basics: {
     name: "Praveen Ganapathy Ravi",
     email: "erpraveenganapathy@gmail.com",
-    linkedin: "linkedin.com/in/pravi01",
+    linkedin: "www.linkedin.com/in/praveen-ganapathy-ravi-5a6158143",
+    // opens a new LinkedIn message addressed to me (works for logged-in visitors LinkedIn lets message me)
+    linkedinMessage: "https://www.linkedin.com/messaging/compose/?recipient=ACoAACK6Sk4Bb88vZOA3-5wQ2hq-xdmp10Eqy2w",
     github: "github.com/PraveenGanapathy",
-    about: "I build the pipelines that move financial, budget and HR data out of SAP, REST APIs, SFTP drops and ODBC sources and into planning and reporting systems. Before that I migrated 4TB of production data at Infosys without losing a row, built AI automation agents at Goodie Bag, and finished an MS in Data Science at UMass Dartmouth with a 3.97 GPA."
+    about: "I build data pipelines that pull from SAP, REST APIs, SFTP drops and ODBC sources and land clean, reliable data where teams use it. Before that I migrated 4TB of production data at Infosys without losing a row, built AI automation agents at Goodie Bag, and finished an MS in Data Science at UMass Dartmouth with a 3.97 GPA."
   },
   // Copy for the page's set pieces. Run `node build.mjs` after editing this file.
   page: {
-    // The giant two-line name in the hero, and the stacked words beside it.
-    heroName: ["Praveen", "Ganapathy"],
-    roles: ["Data Engineer", "Pipeline Builder", "ML Tinkerer", "Problem Solver"],
-    marquee: ["Reliable Pipelines", "Zero Data Loss", "Azure, SAP, Python", "Ship The Insight", "Stay Curious"],
-    stats: [
-      { value: "4TB", label: "Migrated with zero data loss" },
-      { value: "20+", label: "Azure Data Factory pipelines built" },
-      { value: "94.87%", label: "Accuracy, brain tumour model" },
-      { value: "3.97", label: "GPA, MS in Data Science" }
-    ],
-    heroSentence: "Data engineer building the pipelines that move financial, budget and HR data into planning systems.",
-    intro: { before: "I'm Praveen. I build", accent: "reliable", after: "pipelines for finance and budget data." },
-    facts: [
-      { label: "Based in", value: "Washington, DC" },
-      { label: "Working since", value: "2020" },
-      { label: "Studied", value: "MS Data Science, 3.97 GPA" }
-    ],
-    record: [
-      { name: "Infosys INSTA Award", value: "Sep 2023" },
-      { name: "Infosys INSTA Award", value: "Dec 2022" },
-      { name: "First place, Jia.Seed hackathon", value: "Fall 2024" },
-      { name: "Paper, Journal of Xidian University", value: "Aug 2020" },
-      { name: "4TB migrated with zero data loss", value: "Infosys" },
-      { name: "Deploy time cut by 40% with CI/CD", value: "Infosys" }
-    ]
+    roles: ["Data Engineer", "Software Engineer", "Data Analyst"],
+    heroSentence: "I build reliable data pipelines, backend services and dashboards."
   },
 
+  awards: [
+    { name: "First place, Jia.Seed hackathon", date: "Fall 2024" },
+    { name: "Infosys INSTA Award", date: "Sep 2023" },
+    { name: "Infosys INSTA Award", date: "Dec 2022" }
+  ],
+
   contact: {
-    location: "Washington, DC"
+    location: "United States"
   },
 
   education: [
@@ -178,7 +163,7 @@ const portfolioData = {
       title: "Data Engineer",
       company: "World Bank Group",
       period: "Feb 2026 – Present",
-      location: "Washington, DC",
+      location: "United States",
       details: [
         "Designed and built 20+ Azure Data Factory ETL/ELT pipelines and data flows integrating financial, budget, and HR data from ODBC sources, REST APIs, SFTP, and SAP (FI, CO, HR) into the World Bank's new Budget Planning Systems.",
         "Developed core pipelines and transformations for Budget, CapEx (assets, depreciation, cost share, fund movements, investments), Commitment Items, Fund Center Hierarchy, Exchange Rate, and consolidated FICO/RMRF (incl. secure variants), loading curated data into ADLS.",

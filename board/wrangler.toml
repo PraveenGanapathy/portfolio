@@ -1,0 +1,9 @@
+# Cloudflare Worker for the sticky-note board. Setup steps are in the README ("Sticky-note board").
+name = "portfolio-board"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "portfolio-board"
+database_id = "dbc37027-4592-4fa8-8aa7-6ed811d13047"

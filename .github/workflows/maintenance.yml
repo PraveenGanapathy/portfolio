@@ -36,6 +36,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
           git commit -am "Maintenance mode ${{ inputs.mode }}"
+          git pull --rebase
           git push
           echo "### Maintenance mode is now ${{ inputs.mode }}" >> "$GITHUB_STEP_SUMMARY"
           echo "GitHub Pages will update in about a minute." >> "$GITHUB_STEP_SUMMARY"

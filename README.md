@@ -4,74 +4,50 @@ Live at https://praveenganapathy.github.io/portfolio/
 
 ## Editing content
 
-All content lives in `data.js`. The page is plain HTML generated from it, so after editing run:
-
-```bash
-node build.mjs
-```
-
-and commit `data.js` together with the regenerated `index.html`. No dependencies are needed (Node 18+).
+All content lives in `data.js`. After editing it, run `node build.mjs` (Node 18+, no dependencies; the tests need Node 22.13+) and commit
+`data.js` together with the regenerated `index.html`. GitHub fails the commit check if you forget.
 
 | File | What it is |
 | --- | --- |
-| `data.js` | Content: jobs, projects, education, certifications, and the page copy under `page` |
+| `data.js` | Content: jobs, projects, education, certifications, awards, skills |
 | `build.mjs` | Writes `index.html` from `data.js` |
-| `style.css` | All styles |
-| `main.js` | Preloader, smooth-scroll hooks, text reveals, the Mirror Hall of projects, liquid photos, résumé-by-email form (EmailJS) |
-| `weather.js` | Dresses Milo for the visitor's weather (umbrella, jacket and beanie, shades) and draws rain or snow over the hero |
+| `style.css` | All styles, light and dark |
+| `main.js` | Light/dark switch, project videos, years of experience, the GitHub graph, the sticky-note wall |
+| `contributions.json` | Last year of GitHub contributions, refreshed daily |
+| `tools/contributions.mjs` | Fetches `contributions.json` (`node tools/contributions.mjs`); tested by `tools/contributions.test.mjs` |
+| `board/` | The sticky-note board's Cloudflare Worker (`worker.js`), its D1 table (`schema.sql`) and tests |
 | `tools/preview.mjs` | Local preview with live reload: `node tools/preview.mjs` |
-| `backend.js` | Supabase client: logs a visit, approximate region, traffic source |
-| `insights.js` | The "Who's visiting" stats and chart |
-| `mileo.js` | Milo the dog-bot: feed, cuddle, leave a note |
-| `supabase/schema.sql` | Database tables, security rules and summary functions |
-| `supabase/test.sql` | Checks run by GitHub after `schema.sql` on every push (normal rows accepted, made-up ones refused) |
-| `env-config.js` | EmailJS IDs, résumé link, and `MAINTENANCE_MODE` (see `MAINTENANCE.md`) |
 | `images/projects/` | Screen recordings of each project (`.mp4`) with poster frames (`.jpg`) |
-| `assets/` | Place photographs and their licences (`credits.json`) |
+
+## GitHub graph
+
+The "Refresh GitHub contributions" workflow runs every day at 06:00 UTC and commits `contributions.json`
+when it changes. Run it by hand from **Actions** → **Refresh GitHub contributions** → **Run workflow**.
+
+## Sticky-note board
+
+The "read the wall" button opens a corkboard of every note, where visitors can also write one;
+after they agree, it is saved and shown to everyone. The page itself shows no notes.
+Notes are stored in Cloudflare D1 behind a small Worker; the free plan never pauses or expires.
+The Worker refuses links, notes over 280 characters, and more than 10 notes a minute across the site.
+Each note has reactions (👍 👎 ❤️ 😂 🔥 😮); a browser can add each one once per note.
+
+After changing `worker.js` or `schema.sql`, from `board/`: `npx wrangler d1 execute portfolio-board --remote --file schema.sql`
+(safe to re-run) and `npx wrangler deploy`.
+
+Setup, once (free Cloudflare account), from the `board/` folder:
+
+1. `npx wrangler login`
+2. `npx wrangler d1 create portfolio-board`, then paste the `database_id` it prints into `wrangler.toml`
+3. `npx wrangler d1 execute portfolio-board --remote --file schema.sql`
+4. `npx wrangler deploy`, then put the `https://portfolio-board.<you>.workers.dev` address it prints
+   into `BOARD_URL` in `env-config.js`, and commit
+
+Take a note down: `npx wrangler d1 execute portfolio-board --remote --command "UPDATE notes SET hidden = 1 WHERE id = 5"`
+(note ids are in the Cloudflare dashboard: D1 → portfolio-board → notes).
 
 ## Maintenance mode
 
 GitHub → this repo → **Actions** → **Maintenance mode** → **Run workflow** → choose `on` or `off`.
-It also works from the GitHub mobile app, or from a terminal: `gh workflow run maintenance.yml -f mode=on`.
+It also works from the GitHub mobile app, or: `gh workflow run maintenance.yml -f mode=on`.
 The site switches about a minute later.
-
-## Visitor stats and Milo (Supabase)
-
-1. Create a free project at https://supabase.com.
-2. In the project: **SQL Editor** → New query → paste `supabase/schema.sql` → **Run**.
-3. **Project Settings → API**: copy the Project URL and the `anon` public key into `SUPABASE_URL` and
-   `SUPABASE_ANON_KEY` in `env-config.js`. The anon key is meant to be public: visitors can only add
-   visits, feeds, cuddles and notes, and can only read totals.
-4. Read notes in Supabase: **Table Editor → notes**.
-
-To also get each note by email, create an EmailJS template that sends to you, using the variables
-`{{message}}`, `{{reply_to}}` and `{{region}}`, and put its ID in `EMAILJS_NOTE_TEMPLATE_ID`.
-
-Regions come from the visitor's browser time zone; no IP addresses are stored. Because regions and traffic
-sources are shown on the page, the database only accepts known sources and real time-zone regions. After
-changing `schema.sql`, run the whole file again in the SQL Editor (it is safe to re-run).
-
-Spam protection for email: in the EmailJS dashboard, set **Account → Security → Allowed origins** to
-`https://praveenganapathy.github.io`, and turn on its rate limit, so nobody can use up the monthly quota.
-
-## Milo's weather
-
-`weather.js` guesses the visitor's city and state from their IP with GeoJS (get.geojs.io) and gets the current
-weather from Open-Meteo. Both are free and need no key. Nothing is stored except a 30-minute cache in the tab.
-The small Milo in the corner shows it under his name (for example "Rain, 47°F, Lawton"), and his panel
-shows the full guess. Rain or a storm: umbrella. Snow: jacket and beanie. Below 5°C: jacket. Sunny: shades.
-Preview any outfit with `?weather=rain` (or `snow`, `storm`, `clear`, `cloudy`, `fog`; add `&night`).
-
-## Photo credits
-
-- "World Bank building at Washington" by Shiny Things, CC BY 2.0, via Wikimedia Commons
-- "Tidel Park Chennai" by Jbritto, CC BY 2.5, via Wikimedia Commons
-- "UMass Dartmouth Campus Quad" by UMassD Marketing, CC0, via Wikimedia Commons
-
-Credits are also shown on the page under each photograph.
-
-## License
-
-This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
-
-Copyright © 2025 Praveen Ganapathy Ravi. All rights reserved.
