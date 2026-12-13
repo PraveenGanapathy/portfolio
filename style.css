@@ -30,6 +30,12 @@ a:hover { text-decoration: underline; }
 .project { display: grid; grid-template-columns: 1fr 16rem; gap: 1.5rem; align-items: start; }
 .project video { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border: 1px solid var(--line); border-radius: 6px; background: var(--line); cursor: pointer; }
 @media (max-width: 640px) { .project { grid-template-columns: 1fr; } .project video { order: -1; } }
+h2:has(.note) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+.note { display: inline-flex; align-items: flex-end; gap: 0.2rem; font-size: 1.3rem; color: var(--accent); transform: rotate(-3deg); }
+.note svg { width: 22px; height: 22px; margin-bottom: -0.6rem; }
+.scroll { max-height: 28rem; overflow-y: auto; padding: 0 0.75rem 2.5rem 0; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent); }
+.scroll:focus-visible { outline-offset: 4px; }
 .list, .plain { margin: 0; padding: 0; list-style: none; }
 .list > li { margin-bottom: 2rem; }
 .list > li > h3 { margin-top: 0; }
@@ -37,3 +43,58 @@ a:hover { text-decoration: underline; }
 .bullets { margin: 0.5rem 0 0; padding-left: 1.1rem; }
 .bullets li { margin: 0.25rem 0; }
 footer { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.875rem; }
+
+/* Sticky-note board: wide desktop screens only, in the empty space beside the page. main.js unhides it. */
+.board { display: none; }
+@media (min-width: 1360px) and (hover: hover) {
+  .board:not([hidden]) { display: block; }
+  .board-col { position: fixed; top: 2rem; bottom: 2rem; width: 14rem; display: flex; flex-direction: column; gap: 1.5rem; padding: 0.75rem; overflow-y: auto; scrollbar-width: none; }
+  .board-col:first-child { left: 2rem; }
+  .board-col:last-child { right: 2rem; }
+}
+.sticky { flex: none; margin: 0; padding: 1rem 1rem 1.1rem; min-height: 9rem; background: #fef68a; color: #3b3a36; font: 600 1.35rem/1.2 var(--hand); box-shadow: 0 10px 18px -10px rgb(0 0 0 / 55%); transform: rotate(var(--r, 0deg)); overflow-wrap: anywhere; }
+.sticky blockquote { margin: 0; white-space: pre-line; }
+.sticky figcaption { margin-top: 0.6rem; text-align: right; font-size: 1.1rem; opacity: 0.75; }
+.sticky-new textarea, .sticky-new input { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; resize: none; outline: none; }
+.sticky-new textarea { height: 6rem; }
+.sticky-new input { margin-top: 0.4rem; font-size: 1.1rem; }
+.sticky-new ::placeholder { color: #3b3a36; opacity: 0.55; }
+.sticky-new button { margin-top: 0.6rem; padding: 0.15rem 0.7rem; border: 1.5px solid #3b3a36; border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 1.1rem; cursor: pointer; }
+.sticky-new button:hover { background: rgb(0 0 0 / 7%); }
+.sticky-new :focus-visible { outline: 2px dashed #3b3a36; outline-offset: 2px; }
+.sticky-new .ask { display: none; }
+.sticky-new.asking .ask { display: block; }
+.sticky-new.asking .pin { display: none; }
+.sticky-new .ask p { margin: 0.6rem 0 0; font-size: 1.15rem; }
+.sticky-new .status { margin: 0.4rem 0 0; font-size: 1.05rem; }
+
+/* every pinned note gets a red pushpin */
+.sticky { position: relative; }
+.sticky:not(.sticky-new)::before { content: ""; position: absolute; top: -7px; left: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8a80, #d32f2f 55%, #8e0000); box-shadow: 0 3px 4px rgb(0 0 0 / 40%); }
+
+/* the wall button: a doodled pushpin with a handwritten invitation */
+.wall-open { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0 0 0.75rem; padding: 0; border: 0; background: none; color: var(--accent); font: 600 1.35rem/1 var(--hand); cursor: pointer; transform: rotate(-2deg); }
+.wall-open[hidden] { display: none; }
+.wall-open svg { width: 30px; height: 30px; }
+.wall-open span { text-decoration: underline wavy; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.wall-open:hover svg { transform: rotate(-12deg) translateY(-2px); }
+.wall-count::before { content: " ("; }
+.wall-count::after { content: ")"; }
+.wall-count:empty { display: none; }
+
+/* the wall: a corkboard in a wooden frame, every note pinned on */
+html:has(.wall[open]) { overflow: hidden; }
+.wall { width: min(72rem, 94vw); height: min(48rem, 90vh); padding: 0; border: 12px solid #8a5a2b; border-radius: 8px; color: #3b3a36;
+  background-color: #c69c6d; background-image: radial-gradient(rgb(0 0 0 / 14%) 1px, transparent 1.6px), radial-gradient(rgb(255 255 255 / 12%) 1px, transparent 1.6px);
+  background-size: 7px 7px, 11px 11px; background-position: 0 0, 3px 5px; box-shadow: 0 30px 60px -20px rgb(0 0 0 / 70%); }
+.wall[open] { display: grid; grid-template-rows: auto 1fr; }
+.wall::backdrop { background: rgb(0 0 0 / 60%); }
+.wall-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 1rem 1.5rem 0; }
+.wall-head h2 { margin: 0; padding: 0; border: 0; font-size: 2.4rem; color: #2b2116; }
+.wall-head p { margin: 0; font: 600 1.2rem var(--hand); color: #4a3a28; }
+.wall-close { padding: 0.2rem 0.6rem; border: 0; border-radius: 6px; background: rgb(255 255 255 / 35%); color: #2b2116; font-size: 1.2rem; cursor: pointer; }
+.wall-close:hover { background: rgb(255 255 255 / 60%); }
+.wall-notes { display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 2.25rem 1.75rem; padding: 2rem 1.5rem 3rem; overflow-y: auto; }
+.wall-notes .sticky { width: 12rem; }
+@media (max-width: 640px) { .wall { border-width: 8px; } .wall-notes .sticky { width: 9.5rem; font-size: 1.15rem; } }

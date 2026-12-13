@@ -47,6 +47,30 @@ const certs = d.certifications.map((c) => `
 const awards = d.awards.map((a) => `
       <li>${esc(a.name)} <span class="muted">(${esc(a.date)})</span></li>`).join("") + d.publications.map((p) => `
       <li>${ext(p.link, p.title)}, ${esc(p.publisher)} <span class="muted">(${esc(p.date)})</span></li>`).join("");
+// Handwritten margin notes beside the long section headings: a count, and an arrow into the scroll box.
+const note = (text, attrs = "") => `<span class="note"${attrs}>${esc(text)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3c7 1 11 7 9 17m0 0-4-4m4 4 3-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const since = Math.min(...d.experience.map((e) => Number(e.period.match(/\d{4}/)[0])));
+// Professional experience in months: university part-time roles left out, overlapping jobs counted once.
+// A job that is still running ("Present") is passed to main.js, which adds the months up to today,
+// so the build stays the same from day to day.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const month = (s) => { const [m, y] = s.trim().split(" "); return Number(y) * 12 + MONTHS.indexOf(m); };
+const spans = d.experience.filter((e) => !/University/.test(e.company)).map((e) => e.period.split(" – "))
+  .map(([a, b]) => [month(a), b === "Present" ? null : month(b)]).sort((x, y) => x[0] - y[0]);
+let closed = 0, last = -1, current = null;
+for (const [a, b] of spans) {
+  if (b === null) { current = Math.max(a, last + 1); continue; }
+  const from = Math.max(a, last + 1);
+  if (b >= from) closed += b - from + 1;
+  last = Math.max(last, b);
+}
+const yearsAttrs = `data-months="${closed}"${current === null ? "" : ` data-from="${current}"`}`;
+const notes = {
+  experience: `${plural(d.experience.length, "role")} since ${since}`, // main.js puts the years first
+  projects: `${d.projects.length} things I've built`,
+  education: `${plural(d.education.length, "degree")} + ${plural(d.certifications.length, "certification")}`,
+};
 const skills = d.skills.categories.map((c) => `
       <p><strong>${esc(c.title)}:</strong> ${esc(c.skills.join(", "))}</p>`).join("");
 
@@ -90,7 +114,7 @@ const html = `<!doctype html>
   <main>
     <header>
       <h1>${esc(basics.name)}</h1>
-      <p class="roles">${page.roles.map(esc).join(", ")}</p>
+      <p class="roles">${page.roles.map(esc).join(", ")}<span class="years" ${yearsAttrs}></span></p>
       <p>${esc(basics.about)}</p>
       <p class="icons">
         <a href="mailto:${esc(basics.email)}" aria-label="Email">${MAIL}</a>
@@ -99,6 +123,10 @@ const html = `<!doctype html>
         <button class="theme" type="button" aria-label="Switch between light and dark mode"><span class="to-light">${SUN}</span><span class="to-dark">${MOON}</span></button>
         <span class="doodle" aria-hidden="true"><svg viewBox="0 0 52 24"><path d="M50 6c-6 7-15 11-24 9-5-1-6-7-1-7 5 0 4 8-2 10-6 3-14 2-19-2M4 16l2-7M4 16l7 1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="to-light">psst, try light mode?</span><span class="to-dark">psst, try dark mode?</span></span>
       </p>
+      <button class="wall-open" type="button" hidden>
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M24 6c3-2 8 2 9 6s-2 6-5 6l-5 5c1 3 0 6-2 7l-12-12c1-2 4-3 7-2l5-5c-1-2 0-4 3-5ZM14 26 5 35" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 10c2 0 4 2 4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span>read the wall<span class="wall-count"></span></span>
+      </button>
       <nav class="links" aria-label="Sections"><a href="#github">GitHub</a> <a href="#experience">Experience</a> <a href="#projects">Projects</a> <a href="#education">Education</a> <a href="#skills">Skills</a></nav>
     </header>
 
@@ -109,24 +137,30 @@ const html = `<!doctype html>
     </section>
 
     <section id="experience">
-      <h2>Experience</h2>
+      <h2>Experience ${note(notes.experience, ` data-years ${yearsAttrs}`)}</h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="Experience">
       <ul class="list">${jobs}
       </ul>
+      </div>
     </section>
 
     <section id="projects">
-      <h2>Projects</h2>
+      <h2>Projects ${note(notes.projects)}</h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="Projects">
       <ul class="list">${projects}
       </ul>
+      </div>
     </section>
 
     <section id="education">
-      <h2>Education</h2>
+      <h2>Education ${note(notes.education)}</h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="Education and certifications">
       <ul class="list">${edu}
       </ul>
       <h3>Certifications</h3>
       <ul class="plain">${certs}
       </ul>
+      </div>
     </section>
 
     <section id="awards">
@@ -143,6 +177,28 @@ const html = `<!doctype html>
       <p>${esc(basics.name)}, ${esc(d.contact.location)}. <a href="mailto:${esc(basics.email)}">${esc(basics.email)}</a></p>
     </footer>
   </main>
+  <aside class="board" aria-label="Notes from visitors" hidden>
+    <div class="board-col">
+      <form class="sticky sticky-new" style="--r:-2deg">
+        <textarea name="message" maxlength="280" required aria-label="Your note" placeholder="Say anything that comes to mind…"></textarea>
+        <input name="author" maxlength="40" autocomplete="off" aria-label="Your name, optional" placeholder="your name (optional)">
+        <button class="pin" type="submit">Pin it</button>
+        <div class="ask">
+          <p>Can we save this note on the board for everyone to read?</p>
+          <button type="button" data-yes>Yes, save it</button> <button type="button" data-no>No</button>
+        </div>
+        <p class="status" role="status"></p>
+      </form>
+    </div>
+    <div class="board-col"></div>
+  </aside>
+  <dialog class="wall" aria-labelledby="wall-title">
+    <div class="wall-head">
+      <div><h2 id="wall-title">The wall</h2><p>notes visitors pinned up</p></div>
+      <button class="wall-close" type="button" aria-label="Close the wall">✕</button>
+    </div>
+    <div class="wall-notes"></div>
+  </dialog>
   <script src="main.js"></script>
 </body>
 </html>

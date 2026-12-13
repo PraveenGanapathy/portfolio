@@ -1,7 +1,7 @@
 name: Check index.html is built
 
 # Fails (red X on the commit) when data.js or build.mjs changed but index.html was not regenerated,
-# or when the contributions parser test fails.
+# or when the contributions parser or sticky-note board tests fail.
 on:
   push:
   pull_request:
@@ -15,8 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node --test tools/contributions.test.mjs
+      - run: node --test tools/contributions.test.mjs board/worker.test.mjs
       - run: node build.mjs
       - name: index.html must match data.js
         run: git diff --exit-code index.html || { echo "::error::Run 'node build.mjs' and commit index.html"; exit 1; }
+
 
