@@ -2,7 +2,9 @@ const portfolioData = {
   basics: {
     name: "Praveen Ganapathy Ravi",
     email: "erpraveenganapathy@gmail.com",
-    linkedin: "linkedin.com/in/pravi01",
+    linkedin: "www.linkedin.com/in/praveen-ganapathy-ravi-5a6158143",
+    // opens a new LinkedIn message addressed to me (works for logged-in visitors LinkedIn lets message me)
+    linkedinMessage: "https://www.linkedin.com/messaging/compose/?recipient=ACoAACK6Sk4Bb88vZOA3-5wQ2hq-xdmp10Eqy2w",
     github: "github.com/PraveenGanapathy",
     about: "I build data pipelines that pull from SAP, REST APIs, SFTP drops and ODBC sources and land clean, reliable data where teams use it. Before that I migrated 4TB of production data at Infosys without losing a row, built AI automation agents at Goodie Bag, and finished an MS in Data Science at UMass Dartmouth with a 3.97 GPA."
   },

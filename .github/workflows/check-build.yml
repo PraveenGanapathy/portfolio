@@ -14,8 +14,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: node --test tools/contributions.test.mjs board/worker.test.mjs
+          node-version: 24
+      - run: node --test tools/contributions.test.mjs tools/experience.test.mjs board/worker.test.mjs
       - run: node build.mjs
       - name: index.html must match data.js
         run: git diff --exit-code index.html || { echo "::error::Run 'node build.mjs' and commit index.html"; exit 1; }
